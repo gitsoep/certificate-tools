@@ -6,6 +6,7 @@ from flask_session import Session
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from werkzeug.middleware.proxy_fix import ProxyFix
 import logging
+import re
 from urllib.parse import urlsplit
 
 from .config import Config
@@ -89,10 +90,10 @@ def create_app(config_class=Config):
     def inject_version():
         version = app.config.get('APP_VERSION', 'dev')
         repo_url = app.config.get('GITHUB_REPO_URL', '')
-        if version and version[0].isdigit():
-            release_url = f'{repo_url}/releases/tag/v{version}'
-        elif version.startswith('v') and version[1:2].isdigit():
-            release_url = f'{repo_url}/releases/tag/{version}'
+        # Only semver versions are releases; non-release builds carry a sha- tag
+        semver = re.fullmatch(r'v?(\d+\.\d+\.\d+.*)', version or '')
+        if semver:
+            release_url = f'{repo_url}/releases/tag/v{semver.group(1)}'
         else:
             release_url = f'{repo_url}/releases'
         return {'app_version': version, 'release_url': release_url}
