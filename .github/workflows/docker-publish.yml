@@ -55,8 +55,8 @@ jobs:
       - name: Determine app version
         id: version
         run: |
-          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
-            echo "app_version=${{ steps.meta.outputs.version }}" >> "$GITHUB_OUTPUT"
+          if [[ "${GITHUB_REF_TYPE}" == tag && "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            echo "app_version=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
           else
             echo "app_version=sha-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
           fi
